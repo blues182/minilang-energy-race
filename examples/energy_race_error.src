@@ -1,0 +1,36 @@
+// 1 walks one square, 2 boosts two squares. Reach square 5.
+int move1;
+int move2;
+int move3;
+move1 = 2;
+move2 = true;
+move3 = 1;
+
+int energy;
+int distance;
+int turn;
+energy = 5;
+
+while (turn < 3) {
+    int move;
+    if (turn == 0) {
+        move = move1;
+    } else {
+        if (turn == 1) {
+            move = move2;
+        } else {
+            move = move3;
+        }
+    }
+    if ((move == 1 || move == 2) && energy >= move) {
+        distance = distance + move;
+        energy = energy - move;
+    }
+    turn = turn + 1;
+}
+
+bool won;
+won = distance >= 5;
+print(distance);
+print(energy);
+print(won);

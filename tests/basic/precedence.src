@@ -1,0 +1,4 @@
+/* Multiplication binds tighter than addition. */
+print(2 + 3 * 4);
+print((2 + 3) * 4);
+print(!false && (9 >= 8 || 0 == 1));

@@ -1,0 +1,5 @@
+// Declarations get independent defaults.
+int count;
+bool ready;
+print(count);
+print(ready);
