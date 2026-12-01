@@ -1,6 +1,6 @@
-# MiniLang and Energy Race
+# MiniLang and Drone Harvest
 
-MiniLang compiles a small, statically typed imperative language to readable three-address code (TAC). A C++17 interpreter runs the emitted file. Energy Race is a three-turn game written in MiniLang. Change a move in the terminal editor and run the updated buffer to see whether you win.
+MiniLang compiles a small, statically typed imperative language to readable three-address code (TAC). A C++17 interpreter runs the emitted file. Drone Harvest is the demonstration: a MiniLang program prints orders, and a drone follows them to plant and harvest a field. Change one number and the drone goes from losing to winning.
 
 ## Build and run
 
@@ -9,8 +9,9 @@ Requirements are a C++17 compiler and CMake 3.20 or newer. The modal editor also
 ```sh
 cmake -S . -B build
 cmake --build build
-./build/minilang compile examples/energy_race.src -o build/energy_race.tac
-./build/minilang run build/energy_race.tac
+./build/minilang compile examples/drone_harvest.src -o build/drone.tac
+./build/minilang run build/drone.tac
+./build/minilang_drone examples/drone_harvest.src
 ctest --test-dir build --output-on-failure
 ```
 
@@ -49,22 +50,34 @@ label L2
 
 The handout jumps to the true branch. MiniLang jumps to the false branch with `jz` and falls through to the true one. The result is the same.
 
-**4. Energy Race.** The game starts with five energy units. Each valid move of 1 or 2 advances that many squares and spends the same amount of energy. Invalid or unaffordable moves consume the turn. The goal is five squares after three turns. The shipped moves `2, 1, 1` print `4`, `1`, `false` on separate lines (distance, energy, win flag). Change `move2 = 1;` to `move2 = 2;` to get `5`, `0`, `true`.
+**4. Drone Harvest.** The program plants and harvests `rows` rows of a field with 5 columns and 3 rows. Its printed integers are drone orders.
 
-**5. A semantic error.** Compile the invalid game and confirm the compiler returns status 1 before creating the output file.
+| Order | Action |
+| --- | --- |
+| `1`, `2`, `3`, `4` | Move right, left, up or down |
+| `5`, `6` | Plant or harvest the current square |
+| `7` | Wait |
+
+Every order uses one of 60 battery units. A crop is ripe three orders after planting, and the goal is 15 harvested crops. As shipped, `rows = 1;` gives 20 orders, harvests 5 crops and loses. Change it to `rows = 3;` and the 60 orders harvest all 15 with no battery left. Only one TAC instruction changes, from `mov v1 1` to `mov v1 3`. The program cannot sense the field, because MiniLang has no input, so it plans the whole route.
+
+`minilang_drone PROGRAM.src` compiles and runs the program and animates the result. Add `--final` to print only the last state.
+
+**5. A semantic error.** Compile the invalid program and confirm the compiler returns status 1 before creating the output file.
 
 ```sh
-./build/minilang compile examples/energy_race_error.src -o build/invalid.tac
+./build/minilang compile examples/drone_harvest_error.src -o build/invalid.tac
 ```
 
 ```text
-semantic:6:9: cannot assign bool to int variable 'move2'
+semantic:3:8: cannot assign bool to int variable 'rows'
 ```
+
+`examples/energy_race.src` is a second, smaller game kept as an integration test.
 
 ## Modal editor
 
 ```sh
-./build/minilang edit examples/energy_race.src
+./build/minilang edit examples/drone_harvest.src
 ```
 
 | Control | Action |
@@ -91,6 +104,7 @@ Press Enter to submit a command. The editor displays source diagnostics and move
 | `src/compiler.cpp` | TAC generation and shared file I/O |
 | `src/runtime.cpp` | TAC validation and interpretation |
 | `src/main.cpp`, `src/editor.cpp` | CLI and optional modal editor |
+| `src/drone.cpp` | Drone Harvest, built on POSIX systems |
 | `examples/`, `tests/`, `scripts/` | Demo inputs, fixtures and command wrappers |
 
 The TAC instruction set has `mov`, `print`, unary `neg` and `not`, arithmetic `+ - * /`, comparisons `< <= > >= == !=`, and control flow `label`, `jmp`, `jz` and `jnz`. Slot names start with `v`, temporaries with `t` and labels with `L`. The [instruction contract](language-spec.md#4-tac-contract) describes operand order and the branch semantics.
@@ -113,4 +127,4 @@ Each deliverable supports the criteria used in the rubric: identify, formulate, 
 
 **Compiler flow diagram.** The [diagram](docs/pipeline.svg) formulates the pipeline as stages with a concrete artifact between them, and shows where an error stops it.
 
-**Presentation.** The [live demo](docs/demo.md) evaluates the whole pipeline with a valid program, an edited program and a semantic error. It applies the tagged [v1.0 release](https://github.com/blues182/minilang-energy-race/releases/tag/v1.0), CTest and the terminal editor.
+**Presentation.** The [live demo](docs/demo.md) evaluates the whole pipeline with a losing program, its winning edit and a semantic error. It applies the tagged [v1.1 release](https://github.com/blues182/minilang-energy-race/releases/tag/v1.1), CTest and the terminal editor.

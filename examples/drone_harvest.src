@@ -1,0 +1,41 @@
+// Plant and harvest every row of the field. Each print is one drone order.
+int rows;
+rows = 1;                    // the field has 3 rows
+
+int right;   right = 1;
+int left;    left = 2;
+int up;      up = 3;
+int down;    down = 4;
+int plant;   plant = 5;
+int harvest; harvest = 6;
+int wait;    wait = 7;
+
+int side;                    // the direction of travel
+side = right;
+int row;
+while (row < rows) {         // outbound: plant
+    int column;
+    while (column < 5) {
+        print(plant);
+        if (column < 4) { print(side); }
+        column = column + 1;
+    }
+    if (row < rows - 1) { print(down); }
+    if (side == right) { side = left; } else { side = right; }
+    row = row + 1;
+}
+
+print(wait);                 // the last crop needs time to ripen
+print(wait);
+
+while (row > 0) {            // return: harvest
+    int column;
+    while (column < 5) {
+        print(harvest);
+        if (column < 4) { print(side); }
+        column = column + 1;
+    }
+    if (row > 1) { print(up); }
+    if (side == right) { side = left; } else { side = right; }
+    row = row - 1;
+}

@@ -25,27 +25,27 @@ public:
     std::string obey(const std::string& order) {
         const bool known = order.size() == 1 && order[0] >= '1' && order[0] <= '7';
         if (!known) {
-            throw std::runtime_error("orden desconocida: " + order + " (usa print de 1 a 7)");
+            throw std::runtime_error("unknown order: " + order + " (print 1 to 7)");
         }
         ++tick_;
         --battery_;
         int& crop = planted_[static_cast<std::size_t>(y_ * columns + x_)];
         switch (order[0]) {
-        case '1': return move(1, 0, "derecha");
-        case '2': return move(-1, 0, "izquierda");
-        case '3': return move(0, -1, "arriba");
-        case '4': return move(0, 1, "abajo");
+        case '1': return move(1, 0, "right");
+        case '2': return move(-1, 0, "left");
+        case '3': return move(0, -1, "up");
+        case '4': return move(0, 1, "down");
         case '5':
-            if (crop != 0) return "sembrar: ya hay planta";
+            if (crop != 0) return "plant: already planted";
             crop = tick_;
-            return "sembrar";
+            return "plant";
         case '6':
-            if (crop == 0) return "cosechar: no hay nada";
-            if (tick_ - crop < ripeAge) return "cosechar: aun no madura";
+            if (crop == 0) return "harvest: nothing here";
+            if (tick_ - crop < ripeAge) return "harvest: not ripe";
             crop = 0;
             ++harvested_;
-            return "cosechar: +1";
-        default: return "esperar";
+            return "harvest: +1";
+        default: return "wait";
         }
     }
 
@@ -54,8 +54,8 @@ public:
     int battery() const { return battery_; }
 
     std::string score() const {
-        return "Cosecha " + std::to_string(harvested_) + "/" + std::to_string(goal) +
-               "   Bateria " + std::to_string(battery_) + "/" + std::to_string(capacity);
+        return "Harvested " + std::to_string(harvested_) + "/" + std::to_string(goal) +
+               "   Battery " + std::to_string(battery_) + "/" + std::to_string(capacity);
     }
 
     std::string draw(bool color) const {
@@ -80,7 +80,7 @@ public:
 private:
     std::string move(int dx, int dy, const std::string& name) {
         if (x_ + dx < 0 || x_ + dx >= columns || y_ + dy < 0 || y_ + dy >= rows) {
-            return name + ": borde del campo";
+            return name + ": edge of the field";
         }
         x_ += dx;
         y_ += dy;
@@ -96,8 +96,8 @@ private:
 };
 
 void show(const Field& field, const std::string& note) {
-    std::cout << "\033[H\033[2J  DRON MINILANG\n\n" << field.draw(true) << "\n  " << field.score()
-              << "\n  Orden: " << note << "\n\n  [ ] dron   . tierra   , brote   Y listo\n"
+    std::cout << "\033[H\033[2J  DRONE HARVEST\n\n" << field.draw(true) << "\n  " << field.score()
+              << "\n  Order: " << note << "\n\n  [ ] drone   . soil   , sprout   Y ripe\n"
               << std::flush;
 }
 
@@ -114,7 +114,7 @@ int main(int argc, char** argv) {
         std::istringstream orders(mini::run(mini::compile(mini::readFile(argv[1]))));
         Field field;
         std::string order;
-        if (animate) show(field, "inicio");
+        if (animate) show(field, "start");
         while (field.active() && std::getline(orders, order)) {
             const auto note = field.obey(order);
             if (animate) {
@@ -124,9 +124,9 @@ int main(int argc, char** argv) {
         }
         if (!animate) std::cout << field.draw(false) << field.score() << '\n';
         std::cout << (animate ? "\n  " : "")
-                  << (field.won()            ? "GANASTE"
-                      : field.battery() == 0 ? "PERDISTE: sin bateria"
-                                             : "PERDISTE: el programa termino antes de la meta")
+                  << (field.won()            ? "YOU WIN"
+                      : field.battery() == 0 ? "YOU LOSE: battery empty"
+                                             : "YOU LOSE: the program ended before the goal")
                   << '\n';
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
