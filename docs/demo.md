@@ -13,11 +13,11 @@ cp examples/energy_race.src build/energy_race_live.src
 
 | Time | What to show |
 | --- | --- |
-| 0:00–1:00 | Explain Energy Race. Five squares, five energy units, three moves. Introduce output order. |
+| 0:00–1:00 | Give the language overview, then explain Energy Race. Five squares, five energy units, three moves. Introduce output order. |
 | 1:00–3:00 | Trace the source through scanner, parser, semantic checks, TAC and runner. Point out the loop condition and its conditional jump. |
 | 3:00–6:00 | Type `:run` and Enter. The opening moves print 4, 1 and false. In normal mode, use `jjjjjllllllllli` from the initial cursor, Backspace, type `2`, then press Esc. Run again and show 5, 0 and true. Type `:tac` to show the new `mov v2 2`. Finish with `:q!` or save the disposable copy with `:w`. |
 | 6:00–7:00 | Open the invalid example below. Run it and point out the cursor on the `true` value and the message explaining why it cannot be assigned to an integer move. |
-| 7:00–9:00 | Show the 12-case matrix. Explain how the negative tests check exact diagnostics and how the short-circuit test guards against an accidental division. Allow time for a closing question. |
+| 7:00–9:00 | Show the 12-case matrix. Explain how the negative tests check exact diagnostics and how the short-circuit test guards against an accidental division. Describe the bugs fixed. Allow time for a closing question. |
 
 ```sh
 ./build/minilang edit examples/energy_race_error.src

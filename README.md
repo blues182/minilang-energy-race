@@ -16,7 +16,7 @@ ctest --test-dir build --output-on-failure
 
 Use `scripts/compile.sh INPUT.src -o OUTPUT.tac` and `scripts/run.sh INPUT.tac` as CLI shortcuts. Set `MINILANG_BIN` to point the scripts at another build. The build was verified on arm64 macOS with Apple Clang 21.0.0, CMake 4.3.3 and the system curses library.
 
-## Three worked examples
+## Worked examples
 
 **1. Arithmetic and precedence.** Given `print(2 + 3 * 4);`, the compiler puts the multiplication first. The interpreter prints `14`.
 
@@ -26,9 +26,32 @@ Use `scripts/compile.sh INPUT.src -o OUTPUT.tac` and `scripts/run.sh INPUT.tac` 
 print t1
 ```
 
-**2. Energy Race.** The game starts with five energy units. Each valid move of 1 or 2 advances that many squares and spends the same amount of energy. Invalid or unaffordable moves consume the turn. The goal is five squares after three turns. The shipped moves `2, 1, 1` print `4`, `1`, `false` on separate lines (distance, energy, win flag). Change `move2 = 1;` to `move2 = 2;` to get `5`, `0`, `true`.
+**2. Assignment.** With `int a; int x;` declared in that order and `a = 4;`, the statement `x = a + 3;` becomes the two instructions below. Variables live in numbered slots, here `v1` for `a` and `v2` for `x`. `print(x);` then prints `7`.
 
-**3. A semantic error.** Compile the invalid game and confirm the compiler returns status 1 before creating the output file.
+```text
++ t1 v1 3
+mov v2 t1
+```
+
+In the handout's notation, this is `t1 := a + 3` followed by `x := t1`.
+
+**3. Conditional.** With `int x; int y; int z;` declared in that order, `if (x < y) { z = 1; } else { z = 0; }` becomes:
+
+```text
+< t1 v1 v2
+jz t1 L1
+mov v3 1
+jmp L2
+label L1
+mov v3 0
+label L2
+```
+
+The handout jumps to the true branch. MiniLang jumps to the false branch with `jz` and falls through to the true one. The result is the same.
+
+**4. Energy Race.** The game starts with five energy units. Each valid move of 1 or 2 advances that many squares and spends the same amount of energy. Invalid or unaffordable moves consume the turn. The goal is five squares after three turns. The shipped moves `2, 1, 1` print `4`, `1`, `false` on separate lines (distance, energy, win flag). Change `move2 = 1;` to `move2 = 2;` to get `5`, `0`, `true`.
+
+**5. A semantic error.** Compile the invalid game and confirm the compiler returns status 1 before creating the output file.
 
 ```sh
 ./build/minilang compile examples/energy_race_error.src -o build/invalid.tac
@@ -70,7 +93,7 @@ Press Enter to submit a command. The editor displays source diagnostics and move
 | `src/main.cpp`, `src/editor.cpp` | CLI and optional modal editor |
 | `examples/`, `tests/`, `scripts/` | Demo inputs, fixtures and command wrappers |
 
-The TAC instruction set has `mov`, `print`, unary `neg` and `not`, arithmetic `+ - * /`, comparisons `< <= > >= == !=`, and control flow `label`, `jmp`, `jz` and `jnz`. Slot names start with `v`, temporaries with `t` and labels with `L`. The [instruction contract](language-spec.md#tac-contract) describes operand order and the branch semantics.
+The TAC instruction set has `mov`, `print`, unary `neg` and `not`, arithmetic `+ - * /`, comparisons `< <= > >= == !=`, and control flow `label`, `jmp`, `jz` and `jnz`. Slot names start with `v`, temporaries with `t` and labels with `L`. The [instruction contract](language-spec.md#4-tac-contract) describes operand order and the branch semantics.
 
 The compiler reports the first lexical, syntax or semantic error with a one-based line and column. It opens the destination only after successful compilation. The runner checks TAC format and label references, reports division by zero and checked integer overflow, and stops at one million instructions. The project scope excludes functions, arrays, input statements and optimization.
 
@@ -78,4 +101,16 @@ The scanner, parser and semantic checker were implemented for this repository us
 
 ## ABET Student Outcome 1
 
-The specification identifies language and platform constraints. The pipeline diagram and instruction contract explain the design choices. The fixtures and recorded transcripts support evaluation of the result. CMake, CTest, versioned fixtures and the [v1.0 release](https://github.com/blues182/minilang-energy-race/releases/tag/v1.0) make the evaluation reproducible.
+Each deliverable supports the criteria used in the rubric: identify, formulate, evaluate solutions and apply resources.
+
+**Source code.** Separate scanner, parser, checker, generator and runner stages formulate the solution. `compile()` and `run()` exchange only TAC text, so each side can be evaluated alone.
+
+**README.** The worked examples connect source, TAC and output. The stated limitations identify the constraints of the solution, and the build commands apply CMake and CTest.
+
+**Language specification.** The grammar, type rules and limits identify the boundaries of the problem. The [TAC contract](language-spec.md#4-tac-contract) formulates the translation target.
+
+**Test suite.** Exact TAC and output fixtures, together with negative cases, evaluate the result. The [verification record](docs/verification.md) interprets it and states what it does not cover.
+
+**Compiler flow diagram.** The [diagram](docs/pipeline.svg) formulates the pipeline as stages with a concrete artifact between them, and shows where an error stops it.
+
+**Presentation.** The [live demo](docs/demo.md) evaluates the whole pipeline with a valid program, an edited program and a semantic error. It applies the tagged [v1.0 release](https://github.com/blues182/minilang-energy-race/releases/tag/v1.0), CTest and the terminal editor.
