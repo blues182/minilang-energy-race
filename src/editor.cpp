@@ -1,3 +1,4 @@
+#include "drone.hpp"
 #include "minilang.hpp"
 
 #include <curses.h>
@@ -6,6 +7,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <filesystem>
+#include <optional>
 #include <sstream>
 #include <utility>
 #include <vector>
@@ -25,6 +27,13 @@ public:
         noecho();
         keypad(stdscr, true);
         set_escdelay(25);
+        if (has_colors()) {
+            start_color();
+            use_default_colors();
+            init_pair(1, COLOR_CYAN, -1);
+            init_pair(2, COLOR_YELLOW, -1);
+            init_pair(3, COLOR_GREEN, -1);
+        }
     }
     ~Terminal() { endwin(); }
 };
@@ -70,13 +79,16 @@ public:
 
 private:
     static constexpr int gutter = 7;
+    static constexpr int droneWidth = 36;
+    static constexpr int droneMinimum = 80;
     std::string path;
     std::vector<std::string> buffer;
     std::vector<std::string> panel;
     std::string panelTitle = "Output";
-    std::string status = "i insert | :w save | :run execute | :tac inspect | :q quit";
+    std::string status = "i insert | :w save | :run execute | :tac inspect | :drone play | :q quit";
     std::string command;
     std::string tac;
+    std::string output;
     bool hasTac = false;
     bool dirty = false;
     bool quit = false;
@@ -86,6 +98,9 @@ private:
     std::size_t top = 0;
     std::size_t left = 0;
     std::size_t panelTop = 0;
+    std::optional<drone::Field> field;
+    std::string order;
+    std::string verdict;
 
     void draw() {
         erase();
@@ -98,8 +113,10 @@ private:
         }
         const int panelRows = std::clamp(height / 3, 2, 9);
         const int sourceRows = height - panelRows - 3;
+        const bool split = field && width >= droneMinimum;
+        const int sourceWidth = split ? width - droneWidth : width;
         const auto visibleRows = static_cast<std::size_t>(sourceRows);
-        const auto visibleColumns = static_cast<std::size_t>(width - gutter);
+        const auto visibleColumns = static_cast<std::size_t>(sourceWidth - gutter);
         if (row < top) top = row;
         if (row - top >= visibleRows) top = row - visibleRows + 1;
         if (column < left) left = column;
@@ -115,8 +132,9 @@ private:
             attron(A_DIM);
             show(i + 1, 0, std::to_string(line + 1), gutter - 1);
             attroff(A_DIM);
-            if (left < buffer[line].size()) show(i + 1, gutter, buffer[line].substr(left), width);
+            if (left < buffer[line].size()) show(i + 1, gutter, buffer[line].substr(left), sourceWidth);
         }
+        if (split) drawDrone(sourceWidth, sourceRows, width);
         const int panelHeader = sourceRows + 1;
         attron(A_REVERSE);
         show(panelHeader, 0, " " + panelTitle + "  |  PgUp/PgDn", width);
@@ -135,6 +153,30 @@ private:
             move(static_cast<int>(row - top) + 1, gutter + static_cast<int>(column - left));
         }
         refresh();
+    }
+
+    void drawDrone(int x, int height, int width) {
+        for (int i = 1; i <= height; ++i) mvaddch(i, x, ACS_VLINE);
+        std::vector<std::string> text{"DRONE HARVEST", ""};
+        for (const auto& line : lines(field->draw(false))) text.push_back(line);
+        for (const auto& line : lines(field->score())) text.push_back(line);
+        text.push_back("Order: " + order);
+        text.push_back("");
+        text.push_back("[ ] drone  . soil  , new  Y ripe");
+        text.push_back("");
+        const auto colon = verdict.find(": ");
+        text.push_back(verdict.substr(0, colon));
+        if (colon != std::string::npos) text.push_back(verdict.substr(colon + 2));
+        for (int i = 0; i < height && i < static_cast<int>(text.size()); ++i) {
+            const auto& line = text[static_cast<std::size_t>(i)];
+            show(i + 1, x + 2, line, width);
+            if (!has_colors() || i < 2 || i >= 2 + drone::rows) continue;
+            for (std::size_t c = 0; c < line.size(); ++c) {
+                const short pair = line[c] == 'Y' ? 2 : line[c] == ',' ? 3
+                                   : line[c] == '[' || line[c] == ']' ? 1 : 0;
+                if (pair != 0) mvchgat(i + 1, x + 2 + static_cast<int>(c), 1, A_BOLD, pair, nullptr);
+            }
+        }
     }
 
     void moveCursor(int key) {
@@ -209,14 +251,16 @@ private:
         panelTop = 0;
     }
 
-    void execute() {
+    bool execute() {
         hasTac = false;
         bool compiled = false;
         try {
             tac = compile(source());
             compiled = hasTac = true;
-            display("Program output", run(tac));
+            output = run(tac);
+            display("Program output", output);
             status = "Execution completed";
+            return true;
         } catch (const Diagnostic& error) {
             if (!compiled) {
                 row = std::min(error.position.line - 1, buffer.size() - 1);
@@ -227,6 +271,42 @@ private:
             }
             display("Diagnostic", error.what());
         }
+        return false;
+    }
+
+    // Runs the buffer and follows its output one order at a time.
+    void play() {
+        if (getmaxx(stdscr) < droneMinimum) {
+            status = "Widen the terminal to " + std::to_string(droneMinimum) + " columns.";
+            return;
+        }
+        if (!execute()) return;
+        field.emplace();
+        order = "start";
+        verdict.clear();
+        std::istringstream orders(output);
+        std::string next;
+        bool stopped = false;
+        timeout(300);
+        try {
+            while (!stopped && field->active() && std::getline(orders, next)) {
+                status = "Drone flying | any key stops";
+                draw();
+                int key = getch();
+                while (key == KEY_RESIZE) {
+                    draw();
+                    key = getch();
+                }
+                if (key != ERR) stopped = true;
+                else order = field->obey(next);
+            }
+            verdict = stopped ? "Stopped" : field->verdict();
+            status = stopped ? "Drone stopped" : "Drone finished";
+        } catch (const std::exception& error) {
+            display("Diagnostic", error.what());
+            status = "Drone stopped by an unknown order";
+        }
+        timeout(-1);
     }
 
     void commandKey(int key) {
@@ -251,6 +331,8 @@ private:
                 }
             } else if (command == "run") {
                 execute();
+            } else if (command == "drone") {
+                play();
             } else if (command == "tac") {
                 if (hasTac) display("TAC", tac);
                 else status = "Run :run to generate TAC for this buffer.";

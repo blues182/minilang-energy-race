@@ -1,6 +1,6 @@
 # Verification evidence
 
-The v1.1 candidate passed all 26 CTest cases on arm64 macOS 27.0.1 (build 26A434), Apple Clang 21.0.0, CMake 4.3.3 and system curses (SDK headers 6.0). Fourteen valid programs matched both their exact TAC fixtures and their expected standard output. Eight negative programs matched their exact diagnostic, returned status 1 and left no TAC file. Four cases check the result of the drone simulator.
+The v1.2 candidate passed all 26 CTest cases on arm64 macOS 27.0.1 (build 26A434), Apple Clang 21.0.0, CMake 4.3.3 and system curses (SDK headers 6.0). Fourteen valid programs matched both their exact TAC fixtures and their expected standard output. Eight negative programs matched their exact diagnostic, returned status 1 and left no TAC file. Four cases check the result of the drone simulator.
 
 | CTest case | Expected behavior | Observed |
 | --- | --- | --- |
@@ -46,6 +46,8 @@ semantic:3:8: cannot assign bool to int variable 'rows'
 ```
 
 A pseudo-terminal session repeated the v1.1 demonstration in the editor: run, edit, run the unsaved buffer, inspect `mov v1 3`, save, and run the invalid program.
+
+Version 1.2 adds `:drone`, which plays the buffer beside the source. Pseudo-terminal sessions checked a loss, a win from an unsaved edit, stopping with a key, a type error, an unknown order, a Boolean order, an empty program, an empty battery, an endless loop and a terminal below 80 columns. A separate session resized the terminal during a run, in a build with AddressSanitizer and UBSan, and reported no errors. These sessions are not part of CTest.
 
 ## Supplemental checks
 

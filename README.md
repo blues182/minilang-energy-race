@@ -60,7 +60,7 @@ The handout jumps to the true branch. MiniLang jumps to the false branch with `j
 
 Every order uses one of 60 battery units. A crop is ripe three orders after planting, and the goal is 15 harvested crops. As shipped, `rows = 1;` gives 20 orders, harvests 5 crops and loses. Change it to `rows = 3;` and the 60 orders harvest all 15 with no battery left. Only one TAC instruction changes, from `mov v1 1` to `mov v1 3`. The program cannot sense the field, because MiniLang has no input, so it plans the whole route.
 
-`minilang_drone PROGRAM.src` compiles and runs the program and animates the result. Add `--final` to print only the last state.
+`minilang_drone PROGRAM.src` compiles and runs the program and animates the result. Add `--final` to print only the last state. In the editor, `:drone` shows the same game to the right of the source and needs a terminal of at least 80 columns.
 
 **5. A semantic error.** Compile the invalid program and confirm the compiler returns status 1 before creating the output file.
 
@@ -88,6 +88,7 @@ semantic:3:8: cannot assign bool to int variable 'rows'
 | `:w` | Save the buffer |
 | `:run` | Compile and run the current buffer, including unsaved edits |
 | `:tac` | Inspect TAC from the current buffer's last successful compile |
+| `:drone` | Run the current buffer and watch the drone beside the source. Any key stops it |
 | Page Up and Page Down | Scroll the result panel |
 | `:q`, `:q!` | Quit, or discard edits and quit |
 
@@ -104,7 +105,7 @@ Press Enter to submit a command. The editor displays source diagnostics and move
 | `src/compiler.cpp` | TAC generation and shared file I/O |
 | `src/runtime.cpp` | TAC validation and interpretation |
 | `src/main.cpp`, `src/editor.cpp` | CLI and optional modal editor |
-| `src/drone.cpp` | Drone Harvest, built on POSIX systems |
+| `src/drone.hpp`, `src/drone.cpp` | Drone Harvest rules, and the standalone game on POSIX systems |
 | `examples/`, `tests/`, `scripts/` | Demo inputs, fixtures and command wrappers |
 
 The TAC instruction set has `mov`, `print`, unary `neg` and `not`, arithmetic `+ - * /`, comparisons `< <= > >= == !=`, and control flow `label`, `jmp`, `jz` and `jnz`. Slot names start with `v`, temporaries with `t` and labels with `L`. The [instruction contract](language-spec.md#4-tac-contract) describes operand order and the branch semantics.
@@ -127,4 +128,4 @@ Each deliverable supports the criteria used in the rubric: identify, formulate, 
 
 **Compiler flow diagram.** The [diagram](docs/pipeline.svg) formulates the pipeline as stages with a concrete artifact between them, and shows where an error stops it.
 
-**Presentation.** The [live demo](docs/demo.md) evaluates the whole pipeline with a losing program, its winning edit and a semantic error. It applies the tagged [v1.1 release](https://github.com/blues182/minilang-energy-race/releases/tag/v1.1), CTest and the terminal editor.
+**Presentation.** The [live demo](docs/demo.md) evaluates the whole pipeline with a losing program, its winning edit and a semantic error. It applies the tagged [v1.2 release](https://github.com/blues182/minilang-energy-race/releases/tag/v1.2), CTest and the terminal editor.
