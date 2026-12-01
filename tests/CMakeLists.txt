@@ -35,3 +35,15 @@ program_test(limits deep_parentheses "syntax:1:263: nesting exceeds 256 levels")
 program_test(limits deep_unary "syntax:1:263: nesting exceeds 256 levels")
 program_test(limits long_chain "syntax:1:520: expression exceeds 256 levels")
 program_test(limits nested_chains "syntax:1:721: expression exceeds 256 levels")
+
+function(drone_test name pattern)
+    add_test(NAME "drone.${name}"
+        COMMAND minilang_drone "${PROJECT_SOURCE_DIR}/examples/${name}.src" --final)
+    set_tests_properties("drone.${name}" PROPERTIES
+        LABELS drone TIMEOUT 10 PASS_REGULAR_EXPRESSION "${pattern}")
+endfunction()
+
+if(TARGET minilang_drone)
+    drone_test(dron_inicio "Cosecha 5/15   Bateria 40/60\nPERDISTE: el programa termino")
+    drone_test(dron_gana "Cosecha 15/15   Bateria 0/60\nGANASTE")
+endif()

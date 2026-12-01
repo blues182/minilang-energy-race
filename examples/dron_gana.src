@@ -1,0 +1,38 @@
+// Recorre las 3 filas en zigzag sembrando y vuelve cosechando. Gana: 15 de 15.
+int derecha;   derecha = 1;
+int izquierda; izquierda = 2;
+int arriba;    arriba = 3;
+int abajo;     abajo = 4;
+int sembrar;   sembrar = 5;
+int cosechar;  cosechar = 6;
+int esperar;   esperar = 7;
+
+int lado;                    // hacia donde avanza el dron
+lado = derecha;
+int fila;
+while (fila < 3) {           // ida: sembrar
+    int i;
+    while (i < 5) {
+        print(sembrar);
+        if (i < 4) { print(lado); }
+        i = i + 1;
+    }
+    if (fila < 2) { print(abajo); }
+    lado = 3 - lado;         // cambia entre 1 y 2
+    fila = fila + 1;
+}
+
+print(esperar);              // la ultima planta debe madurar
+print(esperar);
+
+while (fila > 0) {           // regreso: cosechar
+    int i;
+    while (i < 5) {
+        print(cosechar);
+        if (i < 4) { print(lado); }
+        i = i + 1;
+    }
+    if (fila > 1) { print(arriba); }
+    lado = 3 - lado;
+    fila = fila - 1;
+}
