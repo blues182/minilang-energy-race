@@ -67,10 +67,10 @@ B is the closest alternative. It becomes the better choice if an optimizer is ad
 
 ## Known limits found in this review
 
-1. **Deep nesting crashes the process.** Recursion over the parser and AST has no depth limit. On the development machine, the compiler ended with a segmentation fault instead of a diagnostic at roughly 7,000 nested blocks, 11,400 nested parentheses, or a chain of 13,400 unary or `+` operators. In the editor this would lose unsaved changes. Limits vary with platform and build settings.
+1. **Deep nesting crashes the process (fixed after v1.0).** In v1.0, recursion over the parser and AST has no depth limit. On the development machine, the compiler ended with a segmentation fault instead of a diagnostic at roughly 7,000 nested blocks, 11,400 nested parentheses, or a chain of 13,400 unary or `+` operators. In the editor this would lose unsaved changes. Limits vary with platform and build settings.
 2. **A runtime fault discards earlier output.** `run()` returns its buffer only on success, so `print(1);` followed by a division by zero prints only the diagnostic. The language specification states this behavior, but no CTest case covers it.
 3. **Shared services live in `compiler.cpp`.** The `Diagnostic` constructor and file I/O are defined there, so `runtime.cpp` links against the compiler's translation unit even though it does not use the compiler.
-4. **Runtime diagnostics have no automated tests.** The two negative CTest cases are semantic. Overflow, division by zero, the instruction cap, invalid TAC, and lexical and syntax errors were checked by hand.
+4. **Runtime diagnostics have no automated tests.** The two negative CTest cases in v1.0 are semantic. Overflow, division by zero, the instruction cap, invalid TAC, and lexical and syntax errors were checked by hand. The depth limits added later have CTest cases; the rest remains open.
 
 ## Revisit when
 
@@ -81,7 +81,7 @@ B is the closest alternative. It becomes the better choice if an optimizer is ad
 
 None is needed for the v1.0 demonstration. Leave the tag unchanged and make these changes on `main`.
 
-1. [ ] Enforce a nesting and operator-chain limit in the parser and report a syntax diagnostic. Guarding recursive calls alone is insufficient: a left-associative chain is built by a loop and still produces a deep tree.
+1. [x] Enforce a nesting and operator-chain limit in the parser and report a syntax diagnostic. Guarding recursive calls alone is insufficient: a left-associative chain is built by a loop and still produces a deep tree.
 2. [ ] Add CTest cases for runtime, lexical and syntax diagnostics, including output loss on a fault.
 3. [ ] Move `Diagnostic` and file I/O into their own source file.
 4. [x] Fix the README link `language-spec.md#tac-contract`. The heading is `4. TAC contract`, so the anchor is `#4-tac-contract`.

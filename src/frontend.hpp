@@ -28,6 +28,7 @@ struct Expr {
     std::unique_ptr<Expr> right;
     Type type = Type::Int;
     std::string slot;
+    std::size_t height = 0;  // Operators on the longest path to a leaf
 };
 
 struct Statement {

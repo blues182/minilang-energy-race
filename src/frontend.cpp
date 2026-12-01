@@ -140,8 +140,30 @@ public:
     }
 
 private:
+    // Parsing, checking and code generation recurse, so bound the tree they walk.
+    static constexpr std::size_t maxDepth = 256;
+
+    // Counts open blocks, parenthesized operands and prefix operators.
+    class Nesting {
+    public:
+        explicit Nesting(Parser& parser) : depth(parser.depth) {
+            if (depth >= maxDepth) {
+                throw Diagnostic("syntax", parser.current().position,
+                                 "nesting exceeds " + std::to_string(maxDepth) + " levels");
+            }
+            ++depth;
+        }
+        ~Nesting() { --depth; }
+        Nesting(const Nesting&) = delete;
+        Nesting& operator=(const Nesting&) = delete;
+
+    private:
+        std::size_t& depth;
+    };
+
     std::vector<Token> tokens;
     std::size_t index = 0;
+    std::size_t depth = 0;
 
     const Token& current() const { return tokens[index]; }
     Token take() { return tokens[index++]; }
@@ -160,6 +182,7 @@ private:
     }
 
     Block block() {
+        const Nesting nesting(*this);
         expect(Kind::LeftBrace, "'{'");
         Block statements;
         while (current().kind != Kind::RightBrace && current().kind != Kind::End) {
@@ -229,6 +252,16 @@ private:
         }
     }
 
+    // Operator chains grow the tree in a loop, so nesting alone does not bound it.
+    static void setHeight(Expr& expr) {
+        expr.height = expr.left->height + 1;
+        if (expr.right) expr.height = std::max(expr.height, expr.right->height + 1);
+        if (expr.height > maxDepth) {
+            throw Diagnostic("syntax", expr.token.position,
+                             "expression exceeds " + std::to_string(maxDepth) + " levels");
+        }
+    }
+
     std::unique_ptr<Expr> binary(int minimum) {
         auto left = unary();
         while (precedence(current().kind) >= minimum) {
@@ -237,21 +270,28 @@ private:
             node->token = take();
             node->left = std::move(left);
             node->right = binary(level + 1);
+            setHeight(*node);
             left = std::move(node);
         }
         return left;
     }
 
     std::unique_ptr<Expr> unary() {
-        if (current().kind == Kind::LeftParen) return parenthesized();
+        if (current().kind == Kind::LeftParen) {
+            const Nesting nesting(*this);
+            return parenthesized();
+        }
         auto node = std::make_unique<Expr>();
         node->token = current();
         switch (current().kind) {
         case Kind::Bang:
-        case Kind::Minus:
+        case Kind::Minus: {
+            const Nesting nesting(*this);
             take();
             node->left = unary();
+            setHeight(*node);
             break;
+        }
         case Kind::Identifier:
         case Kind::Number:
         case Kind::True:

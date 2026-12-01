@@ -17,6 +17,10 @@ The v1.0 candidate passed all 12 CTest programs on arm64 macOS 27.0.1 (build 26A
 | integration.energy_race | Prints 4, 1, false | Pass |
 | integration.short_circuit | Prints false, true, true, true without dividing by zero | Pass |
 
+## After v1.0
+
+The suite on `main` adds seven `limits` cases, for 19 in total. Two valid programs sit exactly at the 256-level limits. Five programs exceed them through blocks, parentheses, prefix operators, a long operator chain and chains nested in parentheses. In v1.0, these five programs ended in a segmentation fault.
+
 ## Energy Race
 
 Ending of the TAC for the baseline game:

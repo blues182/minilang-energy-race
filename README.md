@@ -95,7 +95,7 @@ Press Enter to submit a command. The editor displays source diagnostics and move
 
 The TAC instruction set has `mov`, `print`, unary `neg` and `not`, arithmetic `+ - * /`, comparisons `< <= > >= == !=`, and control flow `label`, `jmp`, `jz` and `jnz`. Slot names start with `v`, temporaries with `t` and labels with `L`. The [instruction contract](language-spec.md#4-tac-contract) describes operand order and the branch semantics.
 
-The compiler reports the first lexical, syntax or semantic error with a one-based line and column. It opens the destination only after successful compilation. The runner checks TAC format and label references, reports division by zero and checked integer overflow, and stops at one million instructions. The project scope excludes functions, arrays, input statements and optimization.
+The compiler reports the first lexical, syntax or semantic error with a one-based line and column. Nesting and expressions are limited to 256 levels. It opens the destination only after successful compilation. The runner checks TAC format and label references, reports division by zero and checked integer overflow, and stops at one million instructions. The project scope excludes functions, arrays, input statements and optimization.
 
 The scanner, parser and semantic checker were implemented for this repository using the course handout as the project contract. The partial-exam implementation was unavailable in the project materials.
 
