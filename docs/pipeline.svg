@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="300" viewBox="0 0 1120 300" role="img" aria-labelledby="title desc">
+  <title id="title">MiniLang compilation pipeline</title>
+  <desc id="desc">Source flows through scanner, parser, semantic checks, TAC generation, and interpretation. Errors stop the pipeline and reach the CLI or editor.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="#3c8074"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="300" fill="#f2f6f1"/>
+  <g fill="#182e2b" font-family="Arial, sans-serif">
+    <text x="32" y="53" font-size="31" font-weight="bold">From source to execution</text>
+    <text x="32" y="84" font-size="16">The CLI and modal editor share the same compiler and interpreter.</text>
+  </g>
+  <g fill="#e3efe8">
+    <rect x="32" y="111" width="153" height="87" rx="8"/>
+    <rect x="213" y="111" width="153" height="87" rx="8"/>
+    <rect x="394" y="111" width="153" height="87" rx="8"/>
+    <rect x="575" y="111" width="153" height="87" rx="8"/>
+    <rect x="756" y="111" width="153" height="87" rx="8"/>
+    <rect x="937" y="111" width="151" height="87" rx="8"/>
+  </g>
+  <g stroke="#3c8074" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M187 155h21"/><path d="M368 155h21"/><path d="M549 155h21"/>
+    <path d="M730 155h21"/><path d="M911 155h21"/>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#182e2b" text-anchor="middle">
+    <g font-size="18" font-weight="bold">
+      <text x="108" y="149">Source</text><text x="289" y="149">Scanner</text>
+      <text x="470" y="149">Parser</text><text x="651" y="149">Semantics</text>
+      <text x="832" y="149">Code generation</text><text x="1012" y="149">Interpreter</text>
+    </g>
+    <g font-size="14">
+      <text x="108" y="173">File or buffer</text><text x="289" y="173">Positioned tokens</text>
+      <text x="470" y="173">Syntax tree</text><text x="651" y="173">Types and slots</text>
+      <text x="832" y="173">Textual TAC</text><text x="1012" y="173">Program output</text>
+    </g>
+  </g>
+  <path d="M213 224H909" stroke="#81958d" stroke-dasharray="4 5"/>
+  <text x="213" y="257" fill="#304a45" font-family="Arial, sans-serif" font-size="15">A source diagnostic stops compilation before a TAC artifact is written.</text>
+</svg>
