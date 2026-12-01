@@ -84,7 +84,7 @@ None is needed for the v1.0 demonstration. Leave the tag unchanged and make thes
 1. [ ] Enforce a nesting and operator-chain limit in the parser and report a syntax diagnostic. Guarding recursive calls alone is insufficient: a left-associative chain is built by a loop and still produces a deep tree.
 2. [ ] Add CTest cases for runtime, lexical and syntax diagnostics, including output loss on a fault.
 3. [ ] Move `Diagnostic` and file I/O into their own source file.
-4. [ ] Fix the README link `language-spec.md#tac-contract`. The heading is `4. TAC contract`, so the anchor is `#4-tac-contract`.
+4. [x] Fix the README link `language-spec.md#tac-contract`. The heading is `4. TAC contract`, so the anchor is `#4-tac-contract`.
 
 ## Verification
 
